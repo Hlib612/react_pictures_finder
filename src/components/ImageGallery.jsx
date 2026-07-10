@@ -1,6 +1,7 @@
 import ImageGalleryItem from "./ImageGalleryItem";
+import { memo } from "react";
 
-export default function ImageGallery({ images, onImageClick }) {
+function ImageGallery({ images, onImageClick }) {
   return (
     <ul className="gallery">
       {images.map(({ id, webformatURL, largeImageURL }) => (
@@ -14,3 +15,6 @@ export default function ImageGallery({ images, onImageClick }) {
     </ul>
   );
 }
+
+export default memo(ImageGallery);
+

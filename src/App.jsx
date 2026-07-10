@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Searchbar from "./components/Searchbar";
 import ImageGallery from "./components/ImageGallery";
 import Button from "./components/Button";
@@ -18,7 +18,7 @@ export default function App() {
   useEffect(() => {
     if (!query) return;
 
-    async function fetchImages() {
+    const fetchImages = async () => {
       setLoading(true);
       try {
         const response = await fetch(
@@ -31,35 +31,41 @@ export default function App() {
       } finally {
         setLoading(false);
       }
-    }
+    };
 
     fetchImages();
   }, [query, page]);
 
-  const handleSearch = newQuery => {
+  // ✅ мемоїзовані колбеки
+  const handleSearch = useCallback(newQuery => {
     setQuery(newQuery);
     setImages([]);
     setPage(1);
-  };
+  }, []);
 
-  const openModal = url => {
+  const openModal = useCallback(url => {
     setLargeImage(url);
     setShowModal(true);
-  };
+  }, []);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setShowModal(false);
     setLargeImage(null);
-  };
+  }, []);
+
+  const loadMore = useCallback(() => {
+    setPage(prev => prev + 1);
+  }, []);
+
+  // ✅ мемоїзований список зображень
+  const galleryItems = useMemo(() => images, [images]);
 
   return (
     <>
       <Searchbar onSubmit={handleSearch} />
-      <ImageGallery images={images} onImageClick={openModal} />
+      <ImageGallery images={galleryItems} onImageClick={openModal} />
       {loading && <Loader />}
-      {images.length > 0 && !loading && (
-        <Button onClick={() => setPage(prev => prev + 1)} />
-      )}
+      {galleryItems.length > 0 && !loading && <Button onClick={loadMore} />}
       {showModal && <Modal largeImage={largeImage} onClose={closeModal} />}
     </>
   );
